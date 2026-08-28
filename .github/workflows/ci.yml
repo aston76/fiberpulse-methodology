@@ -1,0 +1,24 @@
+name: Contract validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Validate JSON syntax
+        run: python3 -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('.').rglob('*.json')]"
+      - name: Validate measurement example
+        run: npx --yes --package=ajv-cli@5.0.0 --package=ajv-formats@3.0.1 ajv validate --spec=draft2020 -c ajv-formats -s schemas/measurement-v1.schema.json -d examples/measurement-valid-v1.json
+      - name: Lint OpenAPI 3.1
+        run: npx --yes @redocly/cli@2.49.0 lint openapi/fiberpulse-v1.yaml

@@ -1,0 +1,325 @@
+openapi: 3.1.0
+info:
+  title: FiberPulse public ingestion and read API
+  version: 1.0.0
+  description: Canonical v1 contract. Unknown properties are rejected.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://api.example.invalid
+security: []
+paths:
+  /v1/installations:
+    post:
+      operationId: registerInstallation
+      summary: Register a pseudonymous installation public key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstallationRegistration'
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installation'
+        '200':
+          description: Idempotent existing registration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installation'
+        '400': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /v1/batches:
+    post:
+      operationId: ingestBatch
+      summary: Accept a signed, gzip-compressed batch
+      parameters:
+        - $ref: '#/components/parameters/InstallationID'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/Sequence'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ingest-batch-v1.schema.json
+      responses:
+        '202':
+          description: Batch validated and queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchReceipt'
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /v1/consents/revoke:
+    post:
+      operationId: revokeConsent
+      summary: Revoke cloud sharing and request physical deletion
+      parameters:
+        - $ref: '#/components/parameters/InstallationID'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/Sequence'
+        - $ref: '#/components/parameters/Signature'
+      responses:
+        '202':
+          description: Revocation accepted; future batches are rejected
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /v1/installations/{installation_id}/data:
+    delete:
+      operationId: deleteInstallationData
+      summary: Request physical deletion for one installation
+      parameters:
+        - name: installation_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/Sequence'
+        - $ref: '#/components/parameters/Signature'
+      responses:
+        '202':
+          description: Physical deletion job accepted
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /v1/config:
+    get:
+      operationId: getSignedConfiguration
+      summary: Read the signed restrictive remote configuration
+      responses:
+        '200':
+          description: A remotely supplied configuration may only reduce compiled limits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedConfiguration'
+        '503': { $ref: '#/components/responses/Problem' }
+  /v1/public/providers:
+    get:
+      operationId: listPublicProviders
+      summary: List eligible national provider aggregates
+      responses:
+        '200':
+          description: Eligible national provider summaries
+        '400': { $ref: '#/components/responses/Problem' }
+  /v1/public/providers/{provider}:
+    get:
+      operationId: getPublicProvider
+      summary: Read one eligible national provider aggregate
+      parameters:
+        - $ref: '#/components/parameters/Provider'
+      responses:
+        '200': { $ref: '#/components/responses/PublicAggregate' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /v1/public/providers/{provider}/regions/{region}:
+    get:
+      operationId: getPublicProviderRegion
+      summary: Read one eligible provider and province aggregate
+      parameters:
+        - $ref: '#/components/parameters/Provider'
+        - name: region
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Z0-9-]{2,12}$' }
+      responses:
+        '200': { $ref: '#/components/responses/PublicAggregate' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /v1/public/compare:
+    get:
+      operationId: compareProviders
+      summary: Compare two independently eligible national providers
+      parameters:
+        - name: left
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9-]{2,64}$' }
+        - name: right
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9-]{2,64}$' }
+      responses:
+        '200':
+          description: Comparison only when both sides independently pass the threshold
+        '404': { $ref: '#/components/responses/Problem' }
+  /v1/public/coverage:
+    get:
+      operationId: getCoverage
+      summary: Read eligible coverage without inventing missing data
+      responses:
+        '200': { description: Coverage and insufficiency status }
+        '400': { $ref: '#/components/responses/Problem' }
+  /v1/public/incidents:
+    get:
+      operationId: getPublicIncidents
+      summary: Read thresholded public incident buckets
+      responses:
+        '200': { description: Thresholded incident buckets }
+        '400': { $ref: '#/components/responses/Problem' }
+  /v1/public/methodology/{version}:
+    get:
+      operationId: getMethodology
+      summary: Read a published methodology version and checksum
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema: { type: string, pattern: '^v[0-9]+$' }
+      responses:
+        '200': { description: Published methodology and checksum }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    InstallationID:
+      name: X-FiberPulse-Installation
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    Timestamp:
+      name: X-FiberPulse-Timestamp
+      in: header
+      required: true
+      schema: { type: string, format: date-time }
+    Nonce:
+      name: X-FiberPulse-Nonce
+      in: header
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{22,86}$' }
+    Sequence:
+      name: X-FiberPulse-Sequence
+      in: header
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    Signature:
+      name: X-FiberPulse-Signature
+      in: header
+      required: true
+      schema: { type: string, contentEncoding: base64 }
+    Provider:
+      name: provider
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[a-z0-9-]{2,64}$' }
+  schemas:
+    InstallationRegistration:
+      type: object
+      additionalProperties: false
+      required: [public_key, proof, timestamp, nonce, consent]
+      properties:
+        public_key: { type: string, contentEncoding: base64 }
+        proof: { type: string, contentEncoding: base64 }
+        timestamp: { type: string, format: date-time }
+        nonce: { type: string, pattern: '^[A-Za-z0-9_-]{22,86}$' }
+        consent:
+          type: object
+          additionalProperties: false
+          required: [policy_version, granted_at, language, source]
+          properties:
+            policy_version: { type: string, const: privacy-v1 }
+            granted_at: { type: string, format: date-time }
+            language: { type: string, enum: [en] }
+            source: { type: string, const: local_dashboard }
+    Installation:
+      type: object
+      additionalProperties: false
+      required: [installation_id, status, created_at]
+      properties:
+        installation_id: { type: string, format: uuid }
+        status: { type: string, enum: [active, revoked, deleting] }
+        created_at: { type: string, format: date-time }
+    BatchReceipt:
+      type: object
+      additionalProperties: false
+      required: [batch_id, accepted, rejected]
+      properties:
+        batch_id: { type: string, format: uuid }
+        accepted: { type: integer, minimum: 0, maximum: 100 }
+        rejected:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [index, reason_code]
+            properties:
+              index: { type: integer, minimum: 0, maximum: 99 }
+              reason_code: { type: string, pattern: '^[a-z0-9_.-]{3,64}$' }
+    SignedConfiguration:
+      type: object
+      additionalProperties: false
+      required: [issued_at, expires_at, sequence, automatic_tests_per_day, tests_enabled, signature]
+      properties:
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        sequence: { type: integer, format: int64, minimum: 1 }
+        automatic_tests_per_day: { type: integer, minimum: 0, maximum: 4 }
+        tests_enabled: { type: boolean }
+        blocked_versions:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 32 }
+        signature: { type: string, contentEncoding: base64 }
+    PublicAggregate:
+      type: object
+      additionalProperties: false
+      required: [provider, period_start, period_end, measurements, installations, days, median_download_bps, median_upload_bps, median_rtt_us, methodology_version, freshness_at]
+      properties:
+        provider: { type: string }
+        region: { type: string }
+        period_start: { type: string, format: date }
+        period_end: { type: string, format: date }
+        measurements: { type: integer, minimum: 0 }
+        installations: { type: integer, minimum: 0 }
+        days: { type: integer, minimum: 0 }
+        median_download_bps: { type: integer, minimum: 0 }
+        p10_download_bps: { type: integer, minimum: 0 }
+        p25_download_bps: { type: integer, minimum: 0 }
+        p75_download_bps: { type: integer, minimum: 0 }
+        p90_download_bps: { type: integer, minimum: 0 }
+        median_upload_bps: { type: integer, minimum: 0 }
+        median_rtt_us: { type: integer, minimum: 0 }
+        methodology_version: { type: string, const: v1 }
+        freshness_at: { type: string, format: date-time }
+  responses:
+    Problem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [type, title, status, code]
+            properties:
+              type: { type: string, format: uri-reference }
+              title: { type: string }
+              status: { type: integer, minimum: 400, maximum: 599 }
+              code: { type: string, pattern: '^[a-z0-9_.-]{3,64}$' }
+              detail: { type: string }
+    PublicAggregate:
+      description: Eligible aggregate
+      headers:
+        Cache-Control:
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PublicAggregate'

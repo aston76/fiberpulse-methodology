@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "confidence-v1",
+  "reasons": [
+    {"code":"result.incomplete","component":"protocol","deduction":30,"public_blocking":true},
+    {"code":"result.cancelled","component":"protocol","deduction":30,"public_blocking":true},
+    {"code":"result.impossible_value","component":"protocol","deduction":30,"public_blocking":true},
+    {"code":"network.interface_changed","component":"stability","deduction":20,"public_blocking":true},
+    {"code":"network.route_changed","component":"stability","deduction":15,"public_blocking":true},
+    {"code":"network.metered","component":"stability","deduction":10,"public_blocking":true},
+    {"code":"wifi.signal_low","component":"local_link","deduction":15,"public_blocking":false},
+    {"code":"wifi.phy_below_plan","component":"local_link","deduction":15,"public_blocking":false},
+    {"code":"local_link.unknown","component":"local_link","deduction":10,"public_blocking":false},
+    {"code":"host.competing_traffic","component":"host","deduction":10,"public_blocking":false},
+    {"code":"host.resource_pressure","component":"host","deduction":5,"public_blocking":false},
+    {"code":"routing.vpn_suspected","component":"attribution","deduction":10,"public_blocking":true},
+    {"code":"routing.proxy_suspected","component":"attribution","deduction":7,"public_blocking":true},
+    {"code":"routing.asn_mismatch","component":"attribution","deduction":10,"public_blocking":true}
+  ]
+}

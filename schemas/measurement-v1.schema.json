@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fiberpulse.example/measurement-v1.schema.json",
+  "title": "FiberPulse shared measurement v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id", "timestamp_bucket", "provider", "protocol_version",
+    "agent_version", "schema_version", "methodology_version",
+    "confidence_version", "status", "download_bps", "upload_bps",
+    "min_rtt_us", "connection_type", "metered", "vpn_suspected",
+    "proxy_suspected", "confidence_score", "confidence_level",
+    "confidence_reasons"
+  ],
+  "properties": {
+    "event_id": {"type":"string","format":"uuid"},
+    "timestamp_bucket": {"type":"string","format":"date-time"},
+    "provider": {"const":"mlab_ndt7"},
+    "protocol_version": {"type":"string","minLength":1,"maxLength":32},
+    "agent_version": {"type":"string","minLength":1,"maxLength":32},
+    "schema_version": {"const":"measurement-v1"},
+    "methodology_version": {"const":"methodology-v1"},
+    "confidence_version": {"const":"confidence-v1"},
+    "status": {"enum":["complete","partial","failed","cancelled"]},
+    "server_fqdn": {"type":"string","maxLength":253},
+    "download_bps": {"type":"integer","minimum":0,"maximum":1000000000000},
+    "upload_bps": {"type":"integer","minimum":0,"maximum":1000000000000},
+    "min_rtt_us": {"type":"integer","minimum":0,"maximum":3600000000},
+    "bytes_down": {"type":"integer","minimum":0},
+    "bytes_up": {"type":"integer","minimum":0},
+    "connection_type": {"enum":["ethernet","wifi","cellular","other","unknown"]},
+    "wifi_quality_bucket": {"enum":["excellent","good","fair","poor","unknown"]},
+    "metered": {"type":"boolean"},
+    "vpn_suspected": {"type":"boolean"},
+    "proxy_suspected": {"type":"boolean"},
+    "confidence_score": {"type":"integer","minimum":0,"maximum":100},
+    "confidence_level": {"enum":["high","medium","low"]},
+    "confidence_reasons": {
+      "type":"array","maxItems":16,"uniqueItems":true,
+      "items":{"type":"string","pattern":"^[a-z][a-z0-9_.-]{2,63}$"}
+    },
+    "declared_isp_id": {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,63}$"},
+    "declared_plan_down_bps": {"type":"integer","minimum":1000000,"maximum":1000000000000},
+    "declared_plan_up_bps": {"type":"integer","minimum":0,"maximum":1000000000000},
+    "province_code": {"type":"string","pattern":"^[0-9]{4,10}$"},
+    "city_code": {"type":"string","pattern":"^[0-9]{4,10}$"}
+  }
+}
