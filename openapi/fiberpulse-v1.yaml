@@ -108,6 +108,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignedConfiguration'
+        '429': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
   /v1/public/providers:
     get:
@@ -297,7 +298,7 @@ components:
         p90_download_bps: { type: integer, minimum: 0 }
         median_upload_bps: { type: integer, minimum: 0 }
         median_rtt_us: { type: integer, minimum: 0 }
-        methodology_version: { type: string, const: v1 }
+        methodology_version: { type: string, const: methodology-v1 }
         freshness_at: { type: string, format: date-time }
   responses:
     Problem:

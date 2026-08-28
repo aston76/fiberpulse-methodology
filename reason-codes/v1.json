@@ -5,6 +5,7 @@
     {"code":"result.incomplete","component":"protocol","deduction":30,"public_blocking":true},
     {"code":"result.cancelled","component":"protocol","deduction":30,"public_blocking":true},
     {"code":"result.impossible_value","component":"protocol","deduction":30,"public_blocking":true},
+    {"code":"provider.not_public","component":"protocol","deduction":0,"public_blocking":true},
     {"code":"network.interface_changed","component":"stability","deduction":20,"public_blocking":true},
     {"code":"network.route_changed","component":"stability","deduction":15,"public_blocking":true},
     {"code":"network.metered","component":"stability","deduction":10,"public_blocking":true},

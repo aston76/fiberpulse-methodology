@@ -16,7 +16,7 @@
     "event_id": {"type":"string","format":"uuid"},
     "timestamp_bucket": {"type":"string","format":"date-time"},
     "provider": {"const":"mlab_ndt7"},
-    "protocol_version": {"type":"string","minLength":1,"maxLength":32},
+    "protocol_version": {"const":"ndt7"},
     "agent_version": {"type":"string","minLength":1,"maxLength":32},
     "schema_version": {"const":"measurement-v1"},
     "methodology_version": {"const":"methodology-v1"},
@@ -44,5 +44,35 @@
     "declared_plan_up_bps": {"type":"integer","minimum":0,"maximum":1000000000000},
     "province_code": {"type":"string","pattern":"^[0-9]{4,10}$"},
     "city_code": {"type":"string","pattern":"^[0-9]{4,10}$"}
-  }
+  },
+  "allOf": [
+    {
+      "if": {"properties":{"confidence_score":{"type":"integer","minimum":80}}},
+      "then": {"properties":{"confidence_level":{"const":"high"}}}
+    },
+    {
+      "if": {"properties":{"confidence_score":{"type":"integer","minimum":60,"maximum":79}}},
+      "then": {"properties":{"confidence_level":{"const":"medium"}}}
+    },
+    {
+      "if": {"properties":{"confidence_score":{"type":"integer","maximum":59}}},
+      "then": {"properties":{"confidence_level":{"const":"low"}}}
+    },
+    {
+      "if": {"properties":{"status":{"const":"complete"}}},
+      "then": {
+        "required":["server_fqdn"],
+        "properties":{
+          "server_fqdn":{"type":"string","minLength":1,"maxLength":253},
+          "download_bps":{"type":"integer","exclusiveMinimum":0,"maximum":1000000000000},
+          "upload_bps":{"type":"integer","exclusiveMinimum":0,"maximum":1000000000000},
+          "min_rtt_us":{"type":"integer","exclusiveMinimum":0,"maximum":3600000000}
+        }
+      }
+    },
+    {
+      "if": {"not":{"properties":{"status":{"const":"complete"}}}},
+      "then": {"properties":{"confidence_score":{"type":"integer","maximum":79}}}
+    }
+  ]
 }
