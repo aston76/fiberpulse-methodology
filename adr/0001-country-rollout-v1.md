@@ -1,6 +1,7 @@
 # ADR 0001 — Country rollout wave 1 and ISP plan catalog as data
 
 - Status: Accepted
+  (phasing superseded by ADR 0002)
 - Date: 2026-08-30
 - Supersedes: none (first ADR)
 
