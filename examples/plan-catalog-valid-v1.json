@@ -1,0 +1,42 @@
+{
+  "schema_version": "plan-catalog-v1",
+  "country_code": "US",
+  "country_name": "United States",
+  "currency_code": "USD",
+  "advertised_speed_basis": "up_to",
+  "offers": [
+    {
+      "id": "example-fiber-500",
+      "country_code": "US",
+      "country_name": "United States",
+      "isp": "Example Fiber Co",
+      "name": "Fiber 500",
+      "download_mbps": 500,
+      "upload_mbps": 500,
+      "price_amount": 60,
+      "currency_code": "USD",
+      "price_period": "month",
+      "category": "Fiber",
+      "note": "Fictional offer used only to document the schema shape.",
+      "source_url": "https://example.com/fiber-500",
+      "verified_at": "2026-08-30"
+    },
+    {
+      "id": "example-fixed-wireless",
+      "country_code": "US",
+      "country_name": "United States",
+      "isp": "Example Wireless Inc",
+      "name": "5G Home",
+      "download_mbps": 134,
+      "upload_mbps": 12,
+      "price_amount": 50,
+      "currency_code": "USD",
+      "price_period": "month",
+      "category": "Fixed wireless 5G",
+      "advertised_speed_basis": "typical",
+      "note": "Fictional fixed-wireless offer showing the per-offer basis override for a typical range.",
+      "source_url": "https://example.com/5g-home",
+      "verified_at": "2026-08-30"
+    }
+  ]
+}

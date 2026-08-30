@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiberpulse.dev/schemas/plan-catalog-v1.schema.json",
+  "title": "FiberPulse plan catalog v1",
+  "description": "Canonical per-country catalog of consumer ISP offers. Data files live in fiberpulse-platform/data/catalog and are consumed by the FiberPulse agent, the public site and the watch tooling. Field names mirror the agent's plan.Offer wire format so a catalog file can be converted to the in-app snapshot without renaming.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "country_code", "country_name", "currency_code", "offers"],
+  "properties": {
+    "schema_version": {
+      "const": "plan-catalog-v1"
+    },
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2 country code."
+    },
+    "country_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "currency_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency used by default for this country's offers."
+    },
+    "advertised_speed_basis": {
+      "type": "string",
+      "enum": ["up_to", "average", "typical"],
+      "description": "How speeds are legally advertised in this country: 'up to' (US, PH), 'average' (UK Ofcom rule), or 'typical range' (fixed wireless)."
+    },
+    "offers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "country_code",
+          "country_name",
+          "isp",
+          "name",
+          "download_mbps",
+          "upload_mbps",
+          "source_url",
+          "verified_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,79}$",
+            "description": "Stable kebab-case identifier, unique within the whole catalog. Never reused after an offer is retired."
+          },
+          "country_code": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "country_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "isp": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "download_mbps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Advertised download speed as published on the source page, in Mbps."
+          },
+          "upload_mbps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Advertised upload speed in Mbps; 0 when the ISP does not advertise one for this tier."
+          },
+          "price_amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Published recurring price in currency_code units; omitted when no public price exists."
+          },
+          "currency_code": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "price_period": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Billing period as published, for example 'month', '30 days' or 'starter kit'."
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Short grouping label, for example 'Cable', 'Fiber', 'Fixed wireless 5G', 'Prepaid'."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Factual caveat shown to users: promotional duration, technology limit, regional availability."
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 500,
+            "description": "Official ISP page where the offer was verified. Marketing-reseller pages are not accepted as sources."
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date",
+            "description": "Date on which a human last checked source_url."
+          },
+          "custom": {
+            "const": false,
+            "description": "Catalog entries are never custom; custom offers are entered locally by subscribers and never shipped in a catalog file."
+          },
+          "advertised_speed_basis": {
+            "type": "string",
+            "enum": ["up_to", "average", "typical"],
+            "description": "Optional per-offer override of the file-level basis, for example a fixed-wireless offer sold on a typical range inside an 'up_to' country."
+          },
+          "day_mbps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Daytime advertised speed for time-of-day offers (Philippines)."
+          },
+          "night_mbps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Night-time advertised speed for time-of-day offers (Philippines)."
+          }
+        }
+      }
+    }
+  }
+}
