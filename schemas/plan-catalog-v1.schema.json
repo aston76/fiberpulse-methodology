@@ -28,7 +28,7 @@
     "advertised_speed_basis": {
       "type": "string",
       "enum": ["up_to", "average", "typical"],
-      "description": "How speeds are legally advertised in this country: 'up to' (US, PH), 'average' (UK Ofcom rule), or 'typical range' (fixed wireless)."
+      "description": "How source offers state their headline speed: 'up to', 'average', or 'typical range'. This controls comparison wording and is not a legal threshold."
     },
     "offers": {
       "type": "array",
@@ -126,7 +126,7 @@
           "advertised_speed_basis": {
             "type": "string",
             "enum": ["up_to", "average", "typical"],
-            "description": "Optional per-offer override of the file-level basis, for example a fixed-wireless offer sold on a typical range inside an 'up_to' country."
+            "description": "Optional per-offer override of the file-level wording basis, for example a fixed-wireless offer sold on a typical range inside an 'up_to' country."
           },
           "day_mbps": {
             "type": "integer",

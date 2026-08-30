@@ -22,5 +22,6 @@ jobs:
         run: |
           npx --yes --package ajv-cli@5.0.0 --package ajv-formats@3.0.1 ajv validate --spec=draft2020 -c ajv-formats -s schemas/measurement-v1.schema.json -d examples/measurement-valid-v1.json
           npx --yes --package ajv-cli@5.0.0 --package ajv-formats@3.0.1 ajv compile --spec=draft2020 -c ajv-formats -s schemas/ingest-batch-v1.schema.json -r schemas/measurement-v1.schema.json
+          npx --yes --package ajv-cli@5.0.0 --package ajv-formats@3.0.1 ajv validate --spec=draft2020 -c ajv-formats -s schemas/plan-catalog-v1.schema.json -d examples/plan-catalog-valid-v1.json
       - name: Lint OpenAPI
         run: npx --yes @redocly/cli@2.49.0 lint openapi/fiberpulse-v1.yaml

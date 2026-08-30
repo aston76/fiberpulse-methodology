@@ -16,7 +16,7 @@ In-app snapshot: `fiberpulse-agent/internal/plan/` (Go), kept field-compatible.
 | `schema_version` | Always `plan-catalog-v1`. Breaking changes require a new major version. |
 | `country_code` / `country_name` | ISO 3166-1 alpha-2 code and display name. |
 | `currency_code` | Default ISO 4217 currency for the country. |
-| `advertised_speed_basis` | How speeds are legally marketed: `up_to` (US, PH), `average` (UK, Ofcom rule), `typical` (fixed wireless ranges). The agent must word comparisons accordingly. |
+| `advertised_speed_basis` | How the source offer states its headline speed: `up_to`, `average`, or `typical`. The agent uses this only to word comparisons; it does not create a legal threshold. |
 | `offers` | Non-empty list of offers, each self-contained. |
 
 ## Offer level
