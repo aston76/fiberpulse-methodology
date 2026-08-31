@@ -4,8 +4,8 @@ info:
   version: 1.0.0
   description: Canonical v1 contract. Unknown properties are rejected.
   license:
-    name: Apache-2.0
-    identifier: Apache-2.0
+    name: FiberPulse Proprietary Source-Available License
+    url: https://github.com/aston76/fiberpulse-methodology/blob/main/LICENSE
 servers:
   - url: https://api.example.invalid
 security: []

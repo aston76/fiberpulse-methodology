@@ -16,5 +16,7 @@ NDT7 result as physical line capacity or proof that an ISP caused an incident.
 
 ## Licensing
 
-Licensed under Apache-2.0. This license does not grant rights to the FiberPulse
-name or to any third-party measurement infrastructure.
+Proprietary source-available license. The methodology is visible for
+transparency and review only; copying, modifying, redistributing or creating
+derivative work requires a separate written agreement. See [LICENSE](LICENSE).
+Third-party measurement infrastructure remains governed by its own terms.
